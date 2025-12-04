@@ -1,0 +1,39 @@
+Create a professional Entity Relationship Diagram (ERD) visualization for a Library Management System database.
+
+VISUAL STYLE: Modern, clean, minimalist design with gradient backgrounds. Soft pastel color scheme with purple, pink, and blue gradients. White background with subtle light gray canvas area. Professional typography with clear labels. Rounded rectangle boxes for database tables. Smooth curved lines connecting related tables. Arrowheads on relationship lines pointing to referenced tables.
+
+LAYOUT: Arrange 9 database tables in a 3x3 grid pattern with generous spacing:
+
+TOP ROW (left to right):
+1. "users" table - Purple gradient header (#667eea to #764ba2), white body, shows: user_id (PK), username, password, full_name, email, role, created_at
+2. "categories" table - Purple gradient header, white body, shows: category_id (PK), category_name, description, created_at
+3. "books" table - Pink gradient header (#f093fb to #f5576c), white body, shows: book_id (PK), isbn, title, author, publisher, publication_year, category_id (FK), quantity, available_quantity, location
+
+MIDDLE ROW (left to right):
+4. "members" table - Pink gradient header, white body, shows: member_id (PK), member_code, full_name, email, phone, address, date_of_birth, gender, join_date, expiry_date, status
+5. "loans" table - Pink gradient header, white body, shows: loan_id (PK), member_id (FK), book_id (FK), user_id (FK), loan_date, due_date, return_date, status, fine_amount, notes
+6. "reservations" table - Blue gradient header (#4facfe to #00f2fe), white body, shows: reservation_id (PK), member_id (FK), book_id (FK), reservation_date, expiry_date, status, notification_sent
+
+BOTTOM ROW (left to right):
+7. "fine_payments" table - Blue gradient header, white body, shows: payment_id (PK), loan_id (FK), member_id (FK), amount, payment_date, payment_method, receipt_number, processed_by (FK)
+8. "audit_logs" table - Blue gradient header, white body, shows: log_id (PK), table_name, record_id, action, old_values, new_values, user_id (FK), ip_address
+9. "notifications" table - Blue gradient header, white body, shows: notification_id (PK), user_id (FK), member_id (FK), type, title, message, is_read, link
+
+TABLE DESIGN: Each table should show header bar with gradient color and table name with emoji icon (👤 users, 📂 categories, 📖 books, 👥 members, 📋 loans, 📌 reservations, 💰 fine_payments, 📝 audit_logs, 🔔 notifications). List of columns with data types. Primary keys marked with red key icon (🔑). Foreign keys marked with blue link icon (🔗). ENUM fields in purple color. Clean, readable monospace or sans-serif font.
+
+RELATIONSHIPS: Draw curved purple/blue lines (2-3px thick) with arrowheads connecting:
+- books → categories (category_id)
+- loans → members (member_id)
+- loans → books (book_id)
+- loans → users (user_id)
+- reservations → members (member_id)
+- reservations → books (book_id)
+- fine_payments → loans (loan_id)
+- fine_payments → members (member_id)
+- fine_payments → users (processed_by)
+- audit_logs → users (user_id)
+- notifications → users (user_id)
+- notifications → members (member_id)
+
+ADDITIONAL ELEMENTS: Title at top "Library Management System - Entity Relationship Diagram". Legend showing color coding. Statistics showing 9 Tables, 15+ Relationships, 125+ Books, 50+ Members. Professional, clean aesthetic suitable for documentation. High resolution, detailed, vector-style illustration.
+

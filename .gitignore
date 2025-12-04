@@ -1,0 +1,26 @@
+# OS Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE Files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# PHP
+*.log
+*.cache
+
+# Temporary files
+*~
+*.tmp
+*.bak
+*.swp
+
+# Config files with sensitive data
+config/database_local.php
+
+
+

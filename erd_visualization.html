@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System - ERD</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow: auto;
+        }
+
+        .container {
+            max-width: 100%;
+            width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+            position: relative;
+            overflow: visible;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .erd-container {
+            position: relative;
+            min-height: 2000px;
+            min-width: 2000px;
+            width: 100%;
+            overflow: visible;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 50px;
+        }
+
+        .table {
+            position: absolute;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            min-width: 250px;
+            transition: all 0.3s ease;
+            cursor: move;
+        }
+
+        .table:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        .table-header {
+            padding: 15px;
+            border-radius: 12px 12px 0 0;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .table-body {
+            padding: 10px 0;
+        }
+
+        .table-row {
+            padding: 8px 15px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-row:last-child {
+            border-bottom: none;
+        }
+
+        .column-name {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .column-type {
+            color: #888;
+            font-size: 0.85em;
+        }
+
+        .pk {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .pk::before {
+            content: "🔑 ";
+        }
+
+        .fk {
+            color: #3498db;
+            font-weight: bold;
+        }
+
+        .fk::before {
+            content: "🔗 ";
+        }
+
+        .enum {
+            color: #9b59b6;
+        }
+
+        .svg-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            min-width: 2000px;
+            min-height: 2000px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .relationship-line {
+            stroke: #667eea;
+            stroke-width: 2;
+            fill: none;
+            marker-end: url(#arrowhead);
+            opacity: 0.6;
+            transition: opacity 0.3s;
+        }
+
+        .relationship-line:hover {
+            opacity: 1;
+            stroke-width: 3;
+        }
+
+        /* Table Colors */
+        .table-core { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .table-main { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .table-advanced { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+
+        /* Controls */
+        .controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+
+        .controls button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: none;
+            background: #667eea;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .controls button:hover {
+            background: #764ba2;
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Library Management System</h1>
+            <p>Entity Relationship Diagram (ERD)</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <h3>9</h3>
+                <p>Tables</p>
+            </div>
+            <div class="stat-card">
+                <h3>15+</h3>
+                <p>Relationships</p>
+            </div>
+            <div class="stat-card">
+                <h3>125+</h3>
+                <p>Books</p>
+            </div>
+            <div class="stat-card">
+                <h3>50+</h3>
+                <p>Members</p>
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+                <span>Core Tables</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"></div>
+                <span>Main Entities</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);"></div>
+                <span>Advanced Features</span>
+            </div>
+            <div class="legend-item">
+                <span style="color: #e74c3c; font-weight: bold;">🔑 Primary Key</span>
+            </div>
+            <div class="legend-item">
+                <span style="color: #3498db; font-weight: bold;">🔗 Foreign Key</span>
+            </div>
+        </div>
+
+        <div class="erd-container" id="erdContainer">
+            <svg class="svg-container" id="svgContainer">
+                <defs>
+                    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#667eea" />
+                    </marker>
+                </defs>
+            </svg>
+
+            <!-- Core Tables - Top Row -->
+            <div class="table table-core" id="users" style="top: 100px; left: 100px;">
+                <div class="table-header">
+                    <span>👤 users</span>
+                </div>
+                <div class="table-body">
+                    <div class="table-row"><span class="column-name pk">user_id</span><span class="column-type">INT PK</span></div>
+                    <div class="table-row"><span class="column-name">username</span><span class="column-type">VARCHAR(50)</span></div>
+                    <div class="table-row"><span class="column-name">password</span><span class="column-type">VARCHAR(255)</span></div>
+                    <div class="table-row"><span class="column-name">full_name</span><span class="column-type">VARCHAR(100)</span></div>
+                    <div class="table-row"><span class="column-name">email</span><span class="column-type">VARCHAR(100)</span></div>
+                    <div class="table-row"><span class="column-name">role</span><span class="column-type enum">ENUM</span></div>
+                    <div class="table-row"><span class="column-name">created_at</span><span class="column-type">TIMESTAMP</span></div>
+                </div>
+            </div>
+
+            <div class="table table-core" id="categories" style="top: 100px; left: 450px;">
+                <div class="table-header">
+                    <span>📂 categories</span>
+                </div>
+                <div class="table-body">
+                    <div class="table-row"><span class="column-name pk">category_id</span><span class="column-type">INT PK</span></div>
+                    <div class="table-row"><span class="column-name">category_name</span><span class="column-type">VARCHAR(100)</span></div>
+                    <div class="table-row"><span class="column-name">description</span><span class="column-type">TEXT</span></div>
+                    <div class="table-row"><span class="column-name">created_at</span><span class="column-type">TIMESTAMP</span></div>
+                </div>
+            </div>
+
+            <!-- Main Entities - Top Row -->
+            <div class="table table-main" id="books" style="top: 100px; left: 800px;">
+                <div class="table-header">
+                    <span>📖 books</span>
+                </div>
+                <div class="table-body">
+                    <div class="table-row"><span class="column-name pk">book_id</span><span class="column-type">INT PK</span></div>
+                    <div class="table-row"><span class="column-name">isbn</span><span class="column-type">VARCHAR(20)</span></div>
+                    <div class="table-row"><span class="column-name">title</span><span class="column-type">VARCHAR(200)</span></div>
+                    <div class="table-row"><span class="column-name">author</span><span class="column-type">VARCHAR(100)</span></div>
+                    <div class="table-row"><span class="column-name">publisher</span><span class="column-type">VARCHAR(100)</span></div>
+                    <div class="table-row"><span class="column-name">publication_year</span><span class="column-type">INT</span></div>
+                    <div class="table-row"><span class="column-name fk">category_id</span><span class="column-type">INT FK</span></div>
+                    <div class="table-row"><span class="column-name">quantity</span><span class="column-type">INT</span></div>
+                    <div class="table-row"><span class="column-name">available_quantity</span><span class="column-type">INT</span></div>
+                    <div class="table-row"><span class="column-name">location</span><span class="column-type">VARCHAR(50)</span></div>
+                </div>
+            </div>
+
+            <!-- Main Entities - Middle Row -->
+            <div class="table table-main" id="members" style="top: 600px; left: 100px;">
+                <div class="table-header">
+                    <span>👥 members</span>
+                </div>
+                <div class="table-body">
+                    <div class="table-row"><span class="column-name pk">member_id</span><span class="column-type">INT PK</span></div>
+                    <div class="table-row"><span class="column-name">member_code</span><span class="column-type">VARCHAR(20)</span></div>
+                    <div class="table-row"><span class="column-name">full_name</span><span class="column-type">VARCHAR(100)</span></div>
+                    <div class="table-row"><span class="column-name">email</span><span class="column-type">VARCHAR(100)</span></div>
+                    <div class="table-row"><span class="column-name">phone</span><span class="column-type">VARCHAR(20)</span></div>
+                    <div class="table-row"><span class="column-name">address</span><span class="column-type">TEXT</span></div>
+                    <div class="table-row"><span class="column-name">date_of_birth</span><span class="column-type">DATE</span></div>
+                    <div class="table-row"><span class="column-name">gender</span><span class="column-type enum">ENUM</span></div>
+                    <div class="table-row"><span class="column-name">join_date</span><span class="column-type">DATE</span></div>
+                    <div class="table-row"><span class="column-name">expiry_date</span><span class="column-type">DATE</span></div>
+                    <div class="table-row"><span class="column-name">status</span><span class="column-type enum">ENUM</span></div>
+                </div>
+            </div>
+
+            <div class="table table-main" id="loans" style="top: 600px; left: 450px;">
+                <div class="table-header">
+                    <span>📋 loans</span>
+                </div>
+                <div class="table-body">
+                    <div class="table-row"><span class="column-name pk">loan_id</span><span class="column-type">INT PK</span></div>
+                    <div class="table-row"><span class="column-name fk">member_id</span><span class="column-type">INT FK</span></div>
+                    <div class="table-row"><span class="column-name fk">book_id</span><span class="column-type">INT FK</span></div>
+                    <div class="table-row"><span class="column-name fk">user_id</span><span class="column-type">INT FK</span></div>
+                    <div class="table-row"><span class="column-name">loan_date</span><span class="column-type">DATE</span></div>
+                    <div class="table-row"><span class="column-name">due_date</span><span class="column-type">DATE</span></div>
+                    <div class="table-row"><span class="column-name">return_date</span><span class="column-type">DATE</span></div>
+                    <div class="table-row"><span class="column-name">status</span><span class="column-type enum">ENUM</span></div>
+                    <div class="table-row"><span class="column-name">fine_amount</span><span class="column-type">DECIMAL(10,2)</span></div>
+                    <div class="table-row"><span class="column-name">notes</span><span class="column-type">TEXT</span></div>
+                </div>
+            </div>
+
+            <!-- Advanced Features - Middle Row -->
+            <div class="table table-advanced" id="reservations" style="top: 600px; left: 800px;">
+                <div class="table-header">
+                    <span>📌 reservations</span>
+                </div>
+                <div class="table-body">
+                    <div class="table-row"><span class="column-name pk">reservation_id</span><span class="column-type">INT PK</span></div>
+                    <div class="table-row"><span class="column-name fk">member_id</span><span class="column-type">INT FK</span></div>
+                    <div class="table-row"><span class="column-name fk">book_id</span><span class="column-type">INT FK</span></div>
+                    <div class="table-row"><span class="column-name">reservation_date</span><span class="column-type">DATE</span></div>
+                    <div class="table-row"><span class="column-name">expiry_date</span><span class="column-type">DATE</span></div>
+                    <div class="table-row"><span class="column-name">status</span><span class="column-type enum">ENUM</span></div>
+                    <div class="table-row"><span class="column-name">notification_sent</span><span class="column-type">BOOLEAN</span></div>
+                </div>
+            </div>
+
+            <!-- Advanced Features - Bottom Row -->
+            <div class="table table-advanced" id="fine_payments" style="top: 1100px; left: 100px;">
+                <div class="table-header">
+                    <span>💰 fine_payments</span>
+                </div>
+                <div class="table-body">
+                    <div class="table-row"><span class="column-name pk">payment_id</span><span class="column-type">INT PK</span></div>
+                    <div class="table-row"><span class="column-name fk">loan_id</span><span class="column-type">INT FK</span></div>
+                    <div class="table-row"><span class="column-name fk">member_id</span><span class="column-type">INT FK</span></div>
+                    <div class="table-row"><span class="column-name">amount</span><span class="column-type">DECIMAL(10,2)</span></div>
+                    <div class="table-row"><span class="column-name">payment_date</span><span class="column-type">DATE</span></div>
+                    <div class="table-row"><span class="column-name">payment_method</span><span class="column-type enum">ENUM</span></div>
+                    <div class="table-row"><span class="column-name">receipt_number</span><span class="column-type">VARCHAR(50)</span></div>
+                    <div class="table-row"><span class="column-name fk">processed_by</span><span class="column-type">INT FK</span></div>
+                </div>
+            </div>
+
+            <div class="table table-advanced" id="audit_logs" style="top: 1100px; left: 450px;">
+                <div class="table-header">
+                    <span>📝 audit_logs</span>
+                </div>
+                <div class="table-body">
+                    <div class="table-row"><span class="column-name pk">log_id</span><span class="column-type">INT PK</span></div>
+                    <div class="table-row"><span class="column-name">table_name</span><span class="column-type">VARCHAR(50)</span></div>
+                    <div class="table-row"><span class="column-name">record_id</span><span class="column-type">INT</span></div>
+                    <div class="table-row"><span class="column-name">action</span><span class="column-type enum">ENUM</span></div>
+                    <div class="table-row"><span class="column-name">old_values</span><span class="column-type">JSON</span></div>
+                    <div class="table-row"><span class="column-name">new_values</span><span class="column-type">JSON</span></div>
+                    <div class="table-row"><span class="column-name fk">user_id</span><span class="column-type">INT FK</span></div>
+                    <div class="table-row"><span class="column-name">ip_address</span><span class="column-type">VARCHAR(45)</span></div>
+                </div>
+            </div>
+
+            <div class="table table-advanced" id="notifications" style="top: 1100px; left: 800px;">
+                <div class="table-header">
+                    <span>🔔 notifications</span>
+                </div>
+                <div class="table-body">
+                    <div class="table-row"><span class="column-name pk">notification_id</span><span class="column-type">INT PK</span></div>
+                    <div class="table-row"><span class="column-name fk">user_id</span><span class="column-type">INT FK</span></div>
+                    <div class="table-row"><span class="column-name fk">member_id</span><span class="column-type">INT FK</span></div>
+                    <div class="table-row"><span class="column-name">type</span><span class="column-type enum">ENUM</span></div>
+                    <div class="table-row"><span class="column-name">title</span><span class="column-type">VARCHAR(255)</span></div>
+                    <div class="table-row"><span class="column-name">message</span><span class="column-type">TEXT</span></div>
+                    <div class="table-row"><span class="column-name">is_read</span><span class="column-type">BOOLEAN</span></div>
+                    <div class="table-row"><span class="column-name">link</span><span class="column-type">VARCHAR(255)</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button onclick="resetView()">🔄 Reset View</button>
+        <button onclick="zoomIn()">➕ Zoom In</button>
+        <button onclick="zoomOut()">➖ Zoom Out</button>
+        <button onclick="exportSVG()">💾 Export SVG</button>
+    </div>
+
+    <script>
+        // Draw relationship lines
+        function drawRelationships() {
+            const svg = document.getElementById('svgContainer');
+            const container = document.getElementById('erdContainer');
+            
+            // Clear existing lines
+            svg.innerHTML = '<defs><marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><polygon points="0 0, 10 3, 0 6" fill="#667eea" /></marker></defs>';
+            
+            const relationships = [
+                // books -> categories
+                { from: 'books', to: 'categories', fromField: 'category_id', toField: 'category_id' },
+                // loans -> members
+                { from: 'loans', to: 'members', fromField: 'member_id', toField: 'member_id' },
+                // loans -> books
+                { from: 'loans', to: 'books', fromField: 'book_id', toField: 'book_id' },
+                // loans -> users
+                { from: 'loans', to: 'users', fromField: 'user_id', toField: 'user_id' },
+                // reservations -> members
+                { from: 'reservations', to: 'members', fromField: 'member_id', toField: 'member_id' },
+                // reservations -> books
+                { from: 'reservations', to: 'books', fromField: 'book_id', toField: 'book_id' },
+                // fine_payments -> loans
+                { from: 'fine_payments', to: 'loans', fromField: 'loan_id', toField: 'loan_id' },
+                // fine_payments -> members
+                { from: 'fine_payments', to: 'members', fromField: 'member_id', toField: 'member_id' },
+                // fine_payments -> users
+                { from: 'fine_payments', to: 'users', fromField: 'processed_by', toField: 'user_id' },
+                // audit_logs -> users
+                { from: 'audit_logs', to: 'users', fromField: 'user_id', toField: 'user_id' },
+                // notifications -> users
+                { from: 'notifications', to: 'users', fromField: 'user_id', toField: 'user_id' },
+                // notifications -> members
+                { from: 'notifications', to: 'members', fromField: 'member_id', toField: 'member_id' }
+            ];
+
+            relationships.forEach(rel => {
+                const fromEl = document.getElementById(rel.from);
+                const toEl = document.getElementById(rel.to);
+                
+                if (fromEl && toEl) {
+                    const fromRect = fromEl.getBoundingClientRect();
+                    const toRect = toEl.getBoundingClientRect();
+                    const containerRect = container.getBoundingClientRect();
+                    
+                    // Calculate connection points (right side of from, left side of to)
+                    const fromX = fromRect.right - containerRect.left;
+                    const fromY = fromRect.top + fromRect.height / 2 - containerRect.top;
+                    const toX = toRect.left - containerRect.left;
+                    const toY = toRect.top + toRect.height / 2 - containerRect.top;
+                    
+                    // Create curved line
+                    const midX = (fromX + toX) / 2;
+                    const path = `M ${fromX} ${fromY} C ${midX} ${fromY}, ${midX} ${toY}, ${toX} ${toY}`;
+                    
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    line.setAttribute('d', path);
+                    line.setAttribute('class', 'relationship-line');
+                    line.setAttribute('data-from', rel.from);
+                    line.setAttribute('data-to', rel.to);
+                    svg.appendChild(line);
+                }
+            });
+        }
+
+        // Make tables draggable
+        let draggedElement = null;
+        let offset = { x: 0, y: 0 };
+
+        document.querySelectorAll('.table').forEach(table => {
+            table.addEventListener('mousedown', (e) => {
+                draggedElement = table;
+                const rect = table.getBoundingClientRect();
+                offset.x = e.clientX - rect.left;
+                offset.y = e.clientY - rect.top;
+                table.style.cursor = 'grabbing';
+            });
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (draggedElement) {
+                const container = document.getElementById('erdContainer');
+                const containerRect = container.getBoundingClientRect();
+                const x = e.clientX - containerRect.left - offset.x;
+                const y = e.clientY - containerRect.top - offset.y;
+                draggedElement.style.left = x + 'px';
+                draggedElement.style.top = y + 'px';
+                drawRelationships();
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            if (draggedElement) {
+                draggedElement.style.cursor = 'move';
+                draggedElement = null;
+            }
+        });
+
+        // Control functions
+        function resetView() {
+            document.querySelectorAll('.table').forEach((table, index) => {
+                const positions = [
+                    { top: 100, left: 100 },    // users
+                    { top: 100, left: 450 },     // categories
+                    { top: 100, left: 800 },     // books
+                    { top: 600, left: 100 },     // members
+                    { top: 600, left: 450 },     // loans
+                    { top: 600, left: 800 },     // reservations
+                    { top: 1100, left: 100 },    // fine_payments
+                    { top: 1100, left: 450 },     // audit_logs
+                    { top: 1100, left: 800 }      // notifications
+                ];
+                if (positions[index]) {
+                    table.style.top = positions[index].top + 'px';
+                    table.style.left = positions[index].left + 'px';
+                }
+            });
+            setTimeout(drawRelationships, 100);
+        }
+
+        let zoomLevel = 1;
+        function zoomIn() {
+            zoomLevel = Math.min(zoomLevel + 0.1, 2);
+            document.getElementById('erdContainer').style.transform = `scale(${zoomLevel})`;
+        }
+
+        function zoomOut() {
+            zoomLevel = Math.max(zoomLevel - 0.1, 0.5);
+            document.getElementById('erdContainer').style.transform = `scale(${zoomLevel})`;
+        }
+
+        function exportSVG() {
+            alert('SVG Export feature - You can take a screenshot or use browser print to PDF');
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            setTimeout(drawRelationships, 500);
+        });
+
+        window.addEventListener('resize', () => {
+            setTimeout(drawRelationships, 100);
+        });
+    </script>
+</body>
+</html>
+
